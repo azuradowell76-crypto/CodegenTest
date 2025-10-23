@@ -1,0 +1,21 @@
+{
+  "name": "cashier-system",
+  "version": "1.0.0",
+  "description": "收银系统 - 权限管理与数据备份功能",
+  "main": "server/app.js",
+  "scripts": {
+    "start": "node server/app.js",
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "server": "nodemon server/app.js",
+    "client": "cd client && npm start",
+    "build": "cd client && npm run build",
+    "install-all": "npm install && cd server && npm install && cd ../client && npm install"
+  },
+  "keywords": ["cashier", "pos", "permissions", "backup", "管理系统"],
+  "author": "Codegen AI",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "nodemon": "^3.0.1"
+  }
+}
