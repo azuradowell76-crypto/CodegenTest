@@ -3,30 +3,178 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>前端测试01 - 黄色正方形</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background-color: #f0f0f0;
-        }
-        
-        .yellow-square {
-            width: 100px;
-            height: 100px;
-            background-color: yellow;
-        }
-    </style>
+    <title>收银管理系统</title>
+    <link rel="stylesheet" href="src/css/main.css">
+    <link rel="stylesheet" href="src/css/login.css">
 </head>
 <body>
-    <div class="yellow-square"></div>
+    <!-- 登录页面 -->
+    <div id="loginPage" class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <h1>🏪 收银管理系统</h1>
+                <p>便民超市管理平台</p>
+            </div>
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label for="username">用户名</label>
+                    <input type="text" id="username" name="username" required placeholder="请输入用户名">
+                </div>
+                <div class="form-group">
+                    <label for="password">密码</label>
+                    <input type="password" id="password" name="password" required placeholder="请输入密码">
+                </div>
+                <button type="submit" class="login-btn">登录</button>
+            </form>
+            <div class="login-footer">
+                <p>默认账号: admin / admin123</p>
+                <p>收银员账号: cashier1 / admin123</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主应用界面 -->
+    <div id="mainApp" class="main-app" style="display: none;">
+        <!-- 顶部导航栏 -->
+        <header class="header">
+            <div class="header-left">
+                <h1>🏪 收银管理系统</h1>
+            </div>
+            <div class="header-right">
+                <span class="user-info">
+                    <span id="currentUser">用户名</span>
+                    <span id="currentRole" class="role-badge">角色</span>
+                </span>
+                <button id="logoutBtn" class="logout-btn">退出</button>
+            </div>
+        </header>
+
+        <!-- 主要内容区域 -->
+        <div class="main-content">
+            <!-- 侧边导航菜单 -->
+            <nav class="sidebar">
+                <ul class="nav-menu">
+                    <li class="nav-item active" data-page="cashier">
+                        <span class="nav-icon">💰</span>
+                        <span class="nav-text">收银台</span>
+                    </li>
+                    <li class="nav-item" data-page="products">
+                        <span class="nav-icon">📦</span>
+                        <span class="nav-text">商品管理</span>
+                    </li>
+                    <li class="nav-item" data-page="inventory">
+                        <span class="nav-icon">📊</span>
+                        <span class="nav-text">库存管理</span>
+                    </li>
+                    <li class="nav-item" data-page="transactions">
+                        <span class="nav-icon">📋</span>
+                        <span class="nav-text">交易记录</span>
+                    </li>
+                    <li class="nav-item" data-page="reports">
+                        <span class="nav-icon">📈</span>
+                        <span class="nav-text">报表统计</span>
+                    </li>
+                    <li class="nav-item admin-only" data-page="users">
+                        <span class="nav-icon">👥</span>
+                        <span class="nav-text">用户管理</span>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- 页面内容区域 -->
+            <main class="content-area">
+                <!-- 收银台页面 -->
+                <div id="cashierPage" class="page-content active">
+                    <div class="cashier-layout">
+                        <div class="cashier-left">
+                            <div class="product-search">
+                                <input type="text" id="productSearch" placeholder="扫码或输入商品名称/条码">
+                                <button id="searchBtn">搜索</button>
+                            </div>
+                            <div class="cart-items" id="cartItems">
+                                <div class="cart-header">
+                                    <span>商品</span>
+                                    <span>单价</span>
+                                    <span>数量</span>
+                                    <span>小计</span>
+                                    <span>操作</span>
+                                </div>
+                                <!-- 购物车商品列表 -->
+                            </div>
+                        </div>
+                        <div class="cashier-right">
+                            <div class="total-panel">
+                                <div class="total-info">
+                                    <div class="total-row">
+                                        <span>商品总额:</span>
+                                        <span id="totalAmount">¥0.00</span>
+                                    </div>
+                                    <div class="total-row">
+                                        <span>折扣金额:</span>
+                                        <span id="discountAmount">¥0.00</span>
+                                    </div>
+                                    <div class="total-row final-total">
+                                        <span>应付金额:</span>
+                                        <span id="finalAmount">¥0.00</span>
+                                    </div>
+                                </div>
+                                <div class="payment-methods">
+                                    <button class="payment-btn" data-method="cash">现金支付</button>
+                                    <button class="payment-btn" data-method="card">刷卡支付</button>
+                                    <button class="payment-btn" data-method="mobile">移动支付</button>
+                                </div>
+                                <div class="action-buttons">
+                                    <button id="clearCartBtn" class="action-btn secondary">清空</button>
+                                    <button id="checkoutBtn" class="action-btn primary">结账</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 其他页面内容将在后续添加 -->
+                <div id="productsPage" class="page-content">
+                    <h2>商品管理</h2>
+                    <p>商品管理功能正在开发中...</p>
+                </div>
+
+                <div id="inventoryPage" class="page-content">
+                    <h2>库存管理</h2>
+                    <p>库存管理功能正在开发中...</p>
+                </div>
+
+                <div id="transactionsPage" class="page-content">
+                    <h2>交易记录</h2>
+                    <p>交易记录功能正在开发中...</p>
+                </div>
+
+                <div id="reportsPage" class="page-content">
+                    <h2>报表统计</h2>
+                    <p>报表统计功能正在开发中...</p>
+                </div>
+
+                <div id="usersPage" class="page-content">
+                    <h2>用户管理</h2>
+                    <p>用户管理功能正在开发中...</p>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- 加载提示 -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner"></div>
+        <p>加载中...</p>
+    </div>
+
+    <!-- 消息提示 -->
+    <div id="messageToast" class="message-toast"></div>
+
+    <!-- JavaScript -->
+    <script src="src/js/utils.js"></script>
+    <script src="src/js/api.js"></script>
+    <script src="src/js/auth.js"></script>
+    <script src="src/js/cashier.js"></script>
+    <script src="src/js/main.js"></script>
 </body>
 </html>
