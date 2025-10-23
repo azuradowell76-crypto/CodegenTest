@@ -3,30 +3,294 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>前端测试01 - 黄色正方形</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background-color: #f0f0f0;
-        }
-        
-        .yellow-square {
-            width: 100px;
-            height: 100px;
-            background-color: yellow;
-        }
-    </style>
+    <title>销售报表统计系统</title>
+    <link rel="stylesheet" href="frontend/css/style.css">
+    <!-- Element UI CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+    <!-- ECharts -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
 </head>
 <body>
-    <div class="yellow-square"></div>
+    <div id="app">
+        <!-- 头部导航 -->
+        <el-header class="header">
+            <div class="header-content">
+                <h1>📊 销售报表统计系统</h1>
+                <div class="header-actions">
+                    <el-button type="primary" icon="el-icon-refresh" @click="refreshData">刷新数据</el-button>
+                </div>
+            </div>
+        </el-header>
+
+        <!-- 主要内容区域 -->
+        <el-container class="main-container">
+            <!-- 侧边栏 -->
+            <el-aside width="250px" class="sidebar">
+                <el-menu 
+                    :default-active="activeMenu" 
+                    class="sidebar-menu"
+                    @select="handleMenuSelect"
+                    background-color="#304156"
+                    text-color="#bfcbd9"
+                    active-text-color="#409EFF">
+                    
+                    <el-menu-item index="overview">
+                        <i class="el-icon-data-line"></i>
+                        <span>销售概览</span>
+                    </el-menu-item>
+                    
+                    <el-menu-item index="daily">
+                        <i class="el-icon-date"></i>
+                        <span>日销售报表</span>
+                    </el-menu-item>
+                    
+                    <el-menu-item index="weekly">
+                        <i class="el-icon-s-data"></i>
+                        <span>周销售报表</span>
+                    </el-menu-item>
+                    
+                    <el-menu-item index="monthly">
+                        <i class="el-icon-s-marketing"></i>
+                        <span>月销售报表</span>
+                    </el-menu-item>
+                    
+                    <el-menu-item index="hot-products">
+                        <i class="el-icon-star-on"></i>
+                        <span>热销商品</span>
+                    </el-menu-item>
+                    
+                    <el-menu-item index="category">
+                        <i class="el-icon-menu"></i>
+                        <span>分类统计</span>
+                    </el-menu-item>
+                    
+                    <el-menu-item index="trend">
+                        <i class="el-icon-trend-charts"></i>
+                        <span>销售趋势</span>
+                    </el-menu-item>
+                </el-menu>
+            </el-aside>
+
+            <!-- 主内容区 -->
+            <el-main class="content">
+                <!-- 销售概览 -->
+                <div v-show="activeMenu === 'overview'" class="overview-section">
+                    <el-row :gutter="20" class="overview-cards">
+                        <el-col :span="8">
+                            <el-card class="overview-card today">
+                                <div class="card-header">
+                                    <h3>今日销售</h3>
+                                    <i class="el-icon-sunny"></i>
+                                </div>
+                                <div class="card-content">
+                                    <div class="metric">
+                                        <span class="value">{{ overview.today?.today_revenue || 0 | currency }}</span>
+                                        <span class="label">销售额</span>
+                                    </div>
+                                    <div class="sub-metrics">
+                                        <span>订单: {{ overview.today?.today_orders || 0 }}</span>
+                                        <span>客户: {{ overview.today?.today_customers || 0 }}</span>
+                                    </div>
+                                </div>
+                            </el-card>
+                        </el-col>
+                        
+                        <el-col :span="8">
+                            <el-card class="overview-card yesterday">
+                                <div class="card-header">
+                                    <h3>昨日销售</h3>
+                                    <i class="el-icon-moon"></i>
+                                </div>
+                                <div class="card-content">
+                                    <div class="metric">
+                                        <span class="value">{{ overview.yesterday?.yesterday_revenue || 0 | currency }}</span>
+                                        <span class="label">销售额</span>
+                                    </div>
+                                    <div class="sub-metrics">
+                                        <span>订单: {{ overview.yesterday?.yesterday_orders || 0 }}</span>
+                                        <span>客户: {{ overview.yesterday?.yesterday_customers || 0 }}</span>
+                                    </div>
+                                </div>
+                            </el-card>
+                        </el-col>
+                        
+                        <el-col :span="8">
+                            <el-card class="overview-card month">
+                                <div class="card-header">
+                                    <h3>本月销售</h3>
+                                    <i class="el-icon-date"></i>
+                                </div>
+                                <div class="card-content">
+                                    <div class="metric">
+                                        <span class="value">{{ overview.thisMonth?.month_revenue || 0 | currency }}</span>
+                                        <span class="label">销售额</span>
+                                    </div>
+                                    <div class="sub-metrics">
+                                        <span>订单: {{ overview.thisMonth?.month_orders || 0 }}</span>
+                                        <span>客户: {{ overview.thisMonth?.month_customers || 0 }}</span>
+                                    </div>
+                                </div>
+                            </el-card>
+                        </el-col>
+                    </el-row>
+
+                    <!-- 销售趋势图表 -->
+                    <el-card class="chart-card">
+                        <div slot="header">
+                            <span>销售趋势 (最近30天)</span>
+                        </div>
+                        <div id="trendChart" style="height: 400px;"></div>
+                    </el-card>
+                </div>
+
+                <!-- 日销售报表 -->
+                <div v-show="activeMenu === 'daily'" class="report-section">
+                    <el-card>
+                        <div slot="header" class="report-header">
+                            <span>日销售报表</span>
+                            <div class="report-controls">
+                                <el-date-picker
+                                    v-model="dateRange"
+                                    type="daterange"
+                                    range-separator="至"
+                                    start-placeholder="开始日期"
+                                    end-placeholder="结束日期"
+                                    @change="loadDailyReport">
+                                </el-date-picker>
+                                <el-button type="success" icon="el-icon-download" @click="exportDaily">导出Excel</el-button>
+                            </div>
+                        </div>
+                        
+                        <el-table :data="dailyData" v-loading="loading" stripe>
+                            <el-table-column prop="report_date" label="日期" width="120"></el-table-column>
+                            <el-table-column prop="order_count" label="订单数量" width="100"></el-table-column>
+                            <el-table-column prop="customer_count" label="客户数量" width="100"></el-table-column>
+                            <el-table-column prop="total_revenue" label="总收入" width="120">
+                                <template slot-scope="scope">
+                                    {{ scope.row.total_revenue | currency }}
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="avg_order_value" label="平均订单价值" width="140">
+                                <template slot-scope="scope">
+                                    {{ scope.row.avg_order_value | currency }}
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="total_discount" label="总折扣" width="120">
+                                <template slot-scope="scope">
+                                    {{ scope.row.total_discount | currency }}
+                                </template>
+                            </el-table-column>
+                        </el-table>
+                    </el-card>
+                </div>
+
+                <!-- 热销商品 -->
+                <div v-show="activeMenu === 'hot-products'" class="report-section">
+                    <el-card>
+                        <div slot="header" class="report-header">
+                            <span>热销商品统计</span>
+                            <div class="report-controls">
+                                <el-select v-model="hotProductsDays" @change="loadHotProducts" style="width: 120px;">
+                                    <el-option label="7天" :value="7"></el-option>
+                                    <el-option label="30天" :value="30"></el-option>
+                                    <el-option label="90天" :value="90"></el-option>
+                                </el-select>
+                                <el-button type="success" icon="el-icon-download" @click="exportHotProducts">导出Excel</el-button>
+                            </div>
+                        </div>
+                        
+                        <el-table :data="hotProductsData" v-loading="loading" stripe>
+                            <el-table-column type="index" label="排名" width="60"></el-table-column>
+                            <el-table-column prop="name" label="商品名称" min-width="200"></el-table-column>
+                            <el-table-column prop="category" label="分类" width="100"></el-table-column>
+                            <el-table-column prop="price" label="单价" width="100">
+                                <template slot-scope="scope">
+                                    {{ scope.row.price | currency }}
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="total_sold" label="销售数量" width="100"></el-table-column>
+                            <el-table-column prop="total_revenue" label="销售收入" width="120">
+                                <template slot-scope="scope">
+                                    {{ scope.row.total_revenue | currency }}
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="order_count" label="订单数" width="80"></el-table-column>
+                            <el-table-column prop="profit_margin" label="利润率" width="100">
+                                <template slot-scope="scope">
+                                    <el-tag :type="scope.row.profit_margin > 30 ? 'success' : scope.row.profit_margin > 15 ? 'warning' : 'danger'">
+                                        {{ scope.row.profit_margin }}%
+                                    </el-tag>
+                                </template>
+                            </el-table-column>
+                        </el-table>
+                    </el-card>
+                </div>
+
+                <!-- 其他报表内容区域 -->
+                <div v-show="activeMenu === 'weekly'" class="report-section">
+                    <el-card>
+                        <div slot="header">周销售报表</div>
+                        <el-table :data="weeklyData" v-loading="loading" stripe>
+                            <el-table-column prop="week_label" label="周期" width="150"></el-table-column>
+                            <el-table-column prop="order_count" label="订单数量" width="100"></el-table-column>
+                            <el-table-column prop="total_revenue" label="总收入" width="120">
+                                <template slot-scope="scope">
+                                    {{ scope.row.total_revenue | currency }}
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="avg_order_value" label="平均订单价值" width="140">
+                                <template slot-scope="scope">
+                                    {{ scope.row.avg_order_value | currency }}
+                                </template>
+                            </el-table-column>
+                        </el-table>
+                    </el-card>
+                </div>
+
+                <div v-show="activeMenu === 'monthly'" class="report-section">
+                    <el-card>
+                        <div slot="header">月销售报表</div>
+                        <el-table :data="monthlyData" v-loading="loading" stripe>
+                            <el-table-column prop="month_label" label="月份" width="120"></el-table-column>
+                            <el-table-column prop="order_count" label="订单数量" width="100"></el-table-column>
+                            <el-table-column prop="total_revenue" label="总收入" width="120">
+                                <template slot-scope="scope">
+                                    {{ scope.row.total_revenue | currency }}
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="avg_order_value" label="平均订单价值" width="140">
+                                <template slot-scope="scope">
+                                    {{ scope.row.avg_order_value | currency }}
+                                </template>
+                            </el-table-column>
+                        </el-table>
+                    </el-card>
+                </div>
+
+                <div v-show="activeMenu === 'category'" class="report-section">
+                    <el-card>
+                        <div slot="header">商品分类统计</div>
+                        <div id="categoryChart" style="height: 400px;"></div>
+                    </el-card>
+                </div>
+
+                <div v-show="activeMenu === 'trend'" class="report-section">
+                    <el-card>
+                        <div slot="header">销售趋势分析</div>
+                        <div id="salesTrendChart" style="height: 500px;"></div>
+                    </el-card>
+                </div>
+            </el-main>
+        </el-container>
+    </div>
+
+    <!-- Vue.js -->
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.min.js"></script>
+    <!-- Element UI JS -->
+    <script src="https://unpkg.com/element-ui/lib/index.js"></script>
+    <!-- Axios -->
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.5.0/dist/axios.min.js"></script>
+    <!-- 主应用脚本 -->
+    <script src="frontend/js/app.js"></script>
 </body>
 </html>

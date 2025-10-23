@@ -1,0 +1,349 @@
+/* 销售报表统计系统样式 */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', '微软雅黑', Arial, sans-serif;
+    background-color: #f0f2f5;
+    color: #333;
+}
+
+#app {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 头部样式 */
+.header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 0 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 100%;
+}
+
+.header h1 {
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.header-actions .el-button {
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: white;
+}
+
+.header-actions .el-button:hover {
+    background: rgba(255,255,255,0.3);
+}
+
+/* 主容器 */
+.main-container {
+    flex: 1;
+    height: calc(100vh - 60px);
+}
+
+/* 侧边栏 */
+.sidebar {
+    background-color: #304156;
+    box-shadow: 2px 0 6px rgba(0,0,0,0.1);
+}
+
+.sidebar-menu {
+    border: none;
+    height: 100%;
+}
+
+.sidebar-menu .el-menu-item {
+    height: 50px;
+    line-height: 50px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-menu .el-menu-item:hover {
+    background-color: rgba(64, 158, 255, 0.2);
+}
+
+.sidebar-menu .el-menu-item.is-active {
+    background-color: #409EFF;
+}
+
+.sidebar-menu .el-menu-item i {
+    margin-right: 8px;
+    font-size: 16px;
+}
+
+/* 主内容区 */
+.content {
+    background-color: #f0f2f5;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+/* 概览卡片 */
+.overview-cards {
+    margin-bottom: 20px;
+}
+
+.overview-card {
+    border-radius: 8px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.overview-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.overview-card.today {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.overview-card.yesterday {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+}
+
+.overview-card.month {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+}
+
+.overview-card .el-card__body {
+    padding: 0;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 20px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+}
+
+.card-header h3 {
+    font-size: 16px;
+    font-weight: 500;
+    margin: 0;
+}
+
+.card-header i {
+    font-size: 24px;
+    opacity: 0.8;
+}
+
+.card-content {
+    padding: 20px;
+}
+
+.metric {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.metric .value {
+    display: block;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 5px;
+}
+
+.metric .label {
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+.sub-metrics {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+/* 图表卡片 */
+.chart-card {
+    margin-top: 20px;
+    border-radius: 8px;
+}
+
+.chart-card .el-card__header {
+    background-color: #fafafa;
+    border-bottom: 1px solid #e8e8e8;
+    font-weight: 600;
+}
+
+/* 报表区域 */
+.report-section {
+    animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.report-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+}
+
+.report-controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.report-controls .el-date-editor {
+    width: 300px;
+}
+
+/* 表格样式 */
+.el-table {
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.el-table th {
+    background-color: #fafafa;
+    color: #333;
+    font-weight: 600;
+}
+
+.el-table .el-table__row:hover > td {
+    background-color: #f5f7fa;
+}
+
+/* 标签样式 */
+.el-tag {
+    font-weight: 500;
+}
+
+/* 响应式设计 */
+@media (max-width: 1200px) {
+    .overview-cards .el-col {
+        margin-bottom: 20px;
+    }
+    
+    .report-controls {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    
+    .report-controls .el-date-editor {
+        width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        display: none;
+    }
+    
+    .content {
+        padding: 10px;
+    }
+    
+    .header-content {
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+    }
+    
+    .header h1 {
+        font-size: 20px;
+    }
+    
+    .overview-cards .el-col {
+        margin-bottom: 15px;
+    }
+    
+    .metric .value {
+        font-size: 24px;
+    }
+}
+
+/* 加载状态 */
+.el-loading-mask {
+    background-color: rgba(255, 255, 255, 0.9);
+}
+
+/* 自定义滚动条 */
+.content::-webkit-scrollbar {
+    width: 6px;
+}
+
+.content::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+}
+
+.content::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+}
+
+.content::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+/* 图表容器 */
+#trendChart, #categoryChart, #salesTrendChart {
+    width: 100%;
+    min-height: 400px;
+}
+
+/* 卡片阴影效果 */
+.el-card {
+    box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+    border: none;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.el-card:hover {
+    box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.15);
+}
+
+/* 按钮样式增强 */
+.el-button {
+    border-radius: 4px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.el-button--success {
+    background: linear-gradient(135deg, #67C23A, #85CE61);
+    border: none;
+}
+
+.el-button--success:hover {
+    background: linear-gradient(135deg, #85CE61, #67C23A);
+    transform: translateY(-1px);
+}
+
+.el-button--primary {
+    background: linear-gradient(135deg, #409EFF, #66B1FF);
+    border: none;
+}
+
+.el-button--primary:hover {
+    background: linear-gradient(135deg, #66B1FF, #409EFF);
+    transform: translateY(-1px);
+}
