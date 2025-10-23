@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>库存管理系统</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-boxes"></i>
+                <span>库存管理系统</span>
+            </div>
+            <div class="nav-menu">
+                <a href="#dashboard" class="nav-link active" data-tab="dashboard">
+                    <i class="fas fa-tachometer-alt"></i> 仪表盘
+                </a>
+                <a href="#inventory" class="nav-link" data-tab="inventory">
+                    <i class="fas fa-warehouse"></i> 库存管理
+                </a>
+                <a href="#adjustment" class="nav-link" data-tab="adjustment">
+                    <i class="fas fa-exchange-alt"></i> 库存调整
+                </a>
+                <a href="#stocktaking" class="nav-link" data-tab="stocktaking">
+                    <i class="fas fa-clipboard-check"></i> 库存盘点
+                </a>
+                <a href="#sync" class="nav-link" data-tab="sync">
+                    <i class="fas fa-sync-alt"></i> 自动同步
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区域 -->
+    <main class="main-content">
+        <!-- 仪表盘 -->
+        <div id="dashboard" class="tab-content active">
+            <div class="page-header">
+                <h1><i class="fas fa-tachometer-alt"></i> 仪表盘</h1>
+                <p>库存管理系统概览</p>
+            </div>
+
+            <!-- 统计卡片 -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-boxes"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="total-products">-</h3>
+                        <p>商品总数</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-cubes"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="total-quantity">-</h3>
+                        <p>库存总量</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="low-stock-count">-</h3>
+                        <p>低库存预警</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon success">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="total-value">-</h3>
+                        <p>库存总价值</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 预警信息 -->
+            <div class="dashboard-section">
+                <h2><i class="fas fa-bell"></i> 库存预警</h2>
+                <div class="alert-list" id="alert-list">
+                    <div class="loading">加载中...</div>
+                </div>
+            </div>
+
+            <!-- 最近活动 -->
+            <div class="dashboard-section">
+                <h2><i class="fas fa-history"></i> 最近活动</h2>
+                <div class="activity-list" id="activity-list">
+                    <div class="loading">加载中...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 库存管理 -->
+        <div id="inventory" class="tab-content">
+            <div class="page-header">
+                <h1><i class="fas fa-warehouse"></i> 库存管理</h1>
+                <div class="page-actions">
+                    <button class="btn btn-primary" onclick="showAddInventoryModal()">
+                        <i class="fas fa-plus"></i> 添加库存
+                    </button>
+                </div>
+            </div>
+
+            <!-- 搜索和筛选 -->
+            <div class="filter-section">
+                <div class="filter-group">
+                    <input type="text" id="search-input" placeholder="搜索商品名称或SKU..." class="form-input">
+                    <select id="category-filter" class="form-select">
+                        <option value="">所有分类</option>
+                    </select>
+                    <select id="warehouse-filter" class="form-select">
+                        <option value="DEFAULT">默认仓库</option>
+                    </select>
+                    <button class="btn btn-secondary" onclick="searchInventory()">
+                        <i class="fas fa-search"></i> 搜索
+                    </button>
+                </div>
+            </div>
+
+            <!-- 库存列表 -->
+            <div class="table-container">
+                <table class="data-table" id="inventory-table">
+                    <thead>
+                        <tr>
+                            <th>SKU</th>
+                            <th>商品名称</th>
+                            <th>分类</th>
+                            <th>当前库存</th>
+                            <th>可用库存</th>
+                            <th>预留库存</th>
+                            <th>库存状态</th>
+                            <th>最后更新</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventory-tbody">
+                        <tr>
+                            <td colspan="9" class="loading">加载中...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 分页 -->
+            <div class="pagination" id="inventory-pagination"></div>
+        </div>
+
+        <!-- 库存调整 -->
+        <div id="adjustment" class="tab-content">
+            <div class="page-header">
+                <h1><i class="fas fa-exchange-alt"></i> 库存调整</h1>
+            </div>
+
+            <!-- 调整操作面板 -->
+            <div class="adjustment-panel">
+                <div class="adjustment-tabs">
+                    <button class="tab-btn active" data-adjustment-tab="in">入库调整</button>
+                    <button class="tab-btn" data-adjustment-tab="out">出库调整</button>
+                    <button class="tab-btn" data-adjustment-tab="transfer">库存调拨</button>
+                </div>
+
+                <!-- 入库调整 -->
+                <div id="adjustment-in" class="adjustment-form active">
+                    <form id="stock-in-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>商品</label>
+                                <select name="product_id" class="form-select" required>
+                                    <option value="">选择商品</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>仓库</label>
+                                <select name="warehouse_code" class="form-select">
+                                    <option value="DEFAULT">默认仓库</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>入库数量</label>
+                                <input type="number" name="quantity" class="form-input" min="1" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>调整原因</label>
+                                <input type="text" name="reason" class="form-input" placeholder="请输入调整原因">
+                            </div>
+                            <div class="form-group">
+                                <label>参考单号</label>
+                                <input type="text" name="reference_no" class="form-input" placeholder="可选">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-plus"></i> 确认入库
+                        </button>
+                    </form>
+                </div>
+
+                <!-- 出库调整 -->
+                <div id="adjustment-out" class="adjustment-form">
+                    <form id="stock-out-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>商品</label>
+                                <select name="product_id" class="form-select" required>
+                                    <option value="">选择商品</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>仓库</label>
+                                <select name="warehouse_code" class="form-select">
+                                    <option value="DEFAULT">默认仓库</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>出库数量</label>
+                                <input type="number" name="quantity" class="form-input" min="1" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>调整原因</label>
+                                <input type="text" name="reason" class="form-input" placeholder="请输入调整原因">
+                            </div>
+                            <div class="form-group">
+                                <label>参考单号</label>
+                                <input type="text" name="reference_no" class="form-input" placeholder="可选">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-minus"></i> 确认出库
+                        </button>
+                    </form>
+                </div>
+
+                <!-- 库存调拨 -->
+                <div id="adjustment-transfer" class="adjustment-form">
+                    <form id="stock-transfer-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>商品</label>
+                                <select name="product_id" class="form-select" required>
+                                    <option value="">选择商品</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>源仓库</label>
+                                <select name="from_warehouse" class="form-select">
+                                    <option value="DEFAULT">默认仓库</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>目标仓库</label>
+                                <input type="text" name="to_warehouse" class="form-input" placeholder="输入目标仓库代码" required>
+                            </div>
+                            <div class="form-group">
+                                <label>调拨数量</label>
+                                <input type="number" name="quantity" class="form-input" min="1" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>调拨原因</label>
+                                <input type="text" name="reason" class="form-input" placeholder="请输入调拨原因">
+                            </div>
+                            <div class="form-group">
+                                <label>参考单号</label>
+                                <input type="text" name="reference_no" class="form-input" placeholder="可选">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-exchange-alt"></i> 确认调拨
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 调整记录 -->
+            <div class="adjustment-logs">
+                <h2><i class="fas fa-history"></i> 调整记录</h2>
+                <div class="table-container">
+                    <table class="data-table" id="adjustment-logs-table">
+                        <thead>
+                            <tr>
+                                <th>时间</th>
+                                <th>商品</th>
+                                <th>仓库</th>
+                                <th>类型</th>
+                                <th>变动前</th>
+                                <th>变动后</th>
+                                <th>变动量</th>
+                                <th>原因</th>
+                                <th>操作人</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adjustment-logs-tbody">
+                            <tr>
+                                <td colspan="9" class="loading">加载中...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 库存盘点 -->
+        <div id="stocktaking" class="tab-content">
+            <div class="page-header">
+                <h1><i class="fas fa-clipboard-check"></i> 库存盘点</h1>
+                <div class="page-actions">
+                    <button class="btn btn-primary" onclick="showCreateStocktakingModal()">
+                        <i class="fas fa-plus"></i> 创建盘点
+                    </button>
+                </div>
+            </div>
+
+            <!-- 盘点列表 -->
+            <div class="table-container">
+                <table class="data-table" id="stocktaking-table">
+                    <thead>
+                        <tr>
+                            <th>盘点单号</th>
+                            <th>标题</th>
+                            <th>类型</th>
+                            <th>状态</th>
+                            <th>商品数量</th>
+                            <th>已盘点</th>
+                            <th>差异项</th>
+                            <th>创建时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stocktaking-tbody">
+                        <tr>
+                            <td colspan="9" class="loading">加载中...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 自动同步 -->
+        <div id="sync" class="tab-content">
+            <div class="page-header">
+                <h1><i class="fas fa-sync-alt"></i> 自动同步</h1>
+                <div class="page-actions">
+                    <button class="btn btn-success" onclick="manualSync()">
+                        <i class="fas fa-sync"></i> 手动同步
+                    </button>
+                </div>
+            </div>
+
+            <!-- 同步状态 -->
+            <div class="sync-status" id="sync-status">
+                <div class="loading">加载中...</div>
+            </div>
+
+            <!-- 同步配置 -->
+            <div class="sync-configs">
+                <h2><i class="fas fa-cog"></i> 同步配置</h2>
+                <div class="table-container">
+                    <table class="data-table" id="sync-config-table">
+                        <thead>
+                            <tr>
+                                <th>配置名称</th>
+                                <th>类型</th>
+                                <th>源系统</th>
+                                <th>同步间隔</th>
+                                <th>最后同步</th>
+                                <th>下次同步</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sync-config-tbody">
+                            <tr>
+                                <td colspan="8" class="loading">加载中...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 模态框容器 -->
+    <div id="modal-container"></div>
+
+    <!-- 消息提示容器 -->
+    <div id="message-container"></div>
+
+    <!-- JavaScript -->
+    <script src="js/app.js"></script>
+    <script src="js/inventory.js"></script>
+</body>
+</html>
+
